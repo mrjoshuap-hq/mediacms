@@ -1,0 +1,489 @@
+# Per-PR container images. Path: .github/workflows/pr-images.yml
+# Lives ONLY on the fork's default branch (mrjoshuap-hq/mediacms `main`); never on a branch that
+# backs an upstream PR. Pushing this file needs a workflow-scoped account.
+#
+# What it does: builds one MediaCMS container image per open upstream PR (head in this fork,
+# author in the allowlist), per upstream main, and per fork branch on demand, then pushes to
+# ghcr.io/<owner>/mediacms with tags pr-<N>, sha-<7>, branch-<slug>, upstream-main.
+# The PR trees are never modified or committed: the badge/metadata overlay is applied inside the
+# image build through a named build context.
+name: PR images
+
+on:
+  schedule:
+    # Every 30 min at :17 and :47 past the hour. GitHub cron is UTC and does not follow
+    # daylight saving time, so the cron spans 12:17-22:47 UTC Mon-Fri, the UTC hours that can
+    # fall inside 8 AM-6 PM ET in either season:
+    #   EST (UTC-5, early Nov to mid Mar): 7:17 AM-5:47 PM ET
+    #   EDT (UTC-4, mid Mar to early Nov): 8:17 AM-6:47 PM ET
+    # The "Business-hours gate" step below drops scheduled runs outside 8:00 AM-6:00 PM
+    # America/New_York, so polls land at 8:17 AM ... 5:47 PM ET all year.
+    - cron: "17,47 12-22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "all | pr:<N> | upstream-main | branch:<name>"
+        required: false
+        default: "all"
+        type: string
+      variant:
+        description: "base (default) or full (adds Whisper deps; large)"
+        required: false
+        default: "base"
+        type: choice
+        options: [base, full]
+      force:
+        description: "Rebuild even if sha-<7> already exists"
+        required: false
+        default: false
+        type: boolean
+
+# No default permissions; each job asks for what it needs.
+permissions: {}
+
+env:
+  UPSTREAM_REPO: mediacms-io/mediacms
+  MAX_BUILDS_PER_RUN: "6"
+  # Comma-separated upstream PR authors whose fork-hosted heads may be built.
+  # Set the repository variable PR_IMAGE_AUTHORS to change it.
+  DEFAULT_AUTHORS: mrjoshuap
+
+jobs:
+  plan:
+    name: Plan (what needs an image)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix || steps.gate.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count || steps.gate.outputs.count }}
+    steps:
+      - name: Business-hours gate (scheduled runs only)
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          now=$(TZ=America/New_York date +%H%M)
+          if [ "$EVENT" = "schedule" ] && { [ "$((10#$now))" -lt 800 ] || [ "$((10#$now))" -ge 1800 ]; }; then
+            echo "proceed=false" >>"$GITHUB_OUTPUT"
+            echo "Scheduled run at $(TZ=America/New_York date '+%a %H:%M %Z'): outside 8 AM-6 PM ET, nothing polled."
+          else
+            echo "proceed=true" >>"$GITHUB_OUTPUT"
+          fi
+          # Defaults so a skipped plan leaves the build job safely off.
+          echo "count=0" >>"$GITHUB_OUTPUT"
+          echo 'matrix={"include":[]}' >>"$GITHUB_OUTPUT"
+
+      # Poll state: the ETag and body of the single open-PR list call. Restored by prefix so
+      # each run can save a fresh key.
+      - name: Restore poll state
+        if: steps.gate.outputs.proceed == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/pr-images-poll
+          key: pr-images-poll-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            pr-images-poll-
+
+      - name: Plan
+        id: plan
+        if: steps.gate.outputs.proceed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          POLL_DIR: ${{ runner.temp }}/pr-images-poll
+          TARGET: ${{ inputs.target || 'all' }}
+          VARIANT: ${{ inputs.variant || 'base' }}
+          FORCE: ${{ inputs.force && 'true' || 'false' }}
+          AUTHORS: ${{ vars.PR_IMAGE_AUTHORS || env.DEFAULT_AUTHORS }}
+        run: |
+          set -euo pipefail
+          UP="$UPSTREAM_REPO"
+          FORK="$GITHUB_REPOSITORY"
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/mediacms"
+          SUF=""; [ "$VARIANT" = "full" ] && SUF="-full"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin >/dev/null
+
+          pr_filter='select(.head.repo.full_name == $fork)
+            | select(.user.login as $u | ($authors | split(",")) | index($u))
+            | {kind:"pr", pr:.number, repo:$fork, ref:.head.ref, sha:.head.sha}'
+          mkdir -p "$POLL_DIR"
+          POLL=false; [ "$EVENT" = "schedule" ] && POLL=true
+          LIST_URL="https://api.github.com/repos/$UP/pulls?state=open&per_page=100"
+
+          # The single API call of a scheduled poll: the open-PR list of the upstream repo,
+          # sent with If-None-Match. A 304 Not Modified has an empty body and does not count
+          # against the primary rate limit; the cached body is reused instead.
+          fetch_pr_list() {
+            local hdr="$POLL_DIR/headers" etag="" code
+            local args=(-sS -D "$hdr" -o "$POLL_DIR/pulls.new" -H "Accept: application/vnd.github+json"
+                        -H "X-GitHub-Api-Version: 2022-11-28")
+            [ -n "${GH_TOKEN:-}" ] && args+=(-H "Authorization: Bearer $GH_TOKEN")
+            [ -s "$POLL_DIR/etag" ] && [ -s "$POLL_DIR/pulls.json" ] && etag=$(cat "$POLL_DIR/etag")
+            [ -n "$etag" ] && args+=(-H "If-None-Match: $etag")
+            curl "${args[@]}" "$LIST_URL"
+            code=$(awk 'toupper($1) ~ /^HTTP/ {c=$2} END {print c}' "$hdr")
+            case "$code" in
+              200)
+                jq -e 'type == "array"' "$POLL_DIR/pulls.new" >/dev/null
+                mv "$POLL_DIR/pulls.new" "$POLL_DIR/pulls.json"
+                awk 'tolower($1) == "etag:" {gsub(/\r/, "", $2); print $2}' "$hdr" | tail -n1 >"$POLL_DIR/etag"
+                if grep -qi '^link:.*rel="next"' "$hdr"; then
+                  echo "::error::open-PR list is paginated; one cached call no longer covers it"; exit 1
+                fi
+                echo "open-PR list: 200 (changed or first poll)" ;;
+              304)
+                rm -f "$POLL_DIR/pulls.new"
+                echo "open-PR list: 304 Not Modified (cached body reused)" ;;
+              *)
+                echo "::error::could not check: open-PR list returned HTTP ${code:-none}"; exit 1 ;;
+            esac
+          }
+          # Manual runs: the same list through gh (no cache).
+          load_pr_list_uncached() {
+            gh api --paginate "$LIST_URL" >"$POLL_DIR/pulls.json"
+          }
+          want_prs() {
+            jq -c --arg fork "$FORK" --arg authors "$AUTHORS" ".[] | $pr_filter" "$POLL_DIR/pulls.json"
+          }
+          # upstream main comes from the git protocol (git ls-remote), not the REST API, so a
+          # scheduled poll still makes only its one REST API call.
+          want_main() {
+            local sha
+            sha=$(git ls-remote "https://github.com/$UP.git" refs/heads/main | awk '{print $1}')
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::could not read upstream main sha"; exit 1; }
+            jq -nc --arg repo "$UP" --arg sha "$sha" '{kind:"upstream-main", pr:0, repo:$repo, ref:"main", sha:$sha}'
+          }
+
+          if [ "$POLL" = "true" ]; then fetch_pr_list; else load_pr_list_uncached; fi
+
+          cands=$(mktemp)
+          case "$TARGET" in
+            ""|all)
+              want_main >>"$cands"; want_prs >>"$cands" ;;
+            upstream-main)
+              want_main >>"$cands" ;;
+            pr:*)
+              N="${TARGET#pr:}"
+              [[ "$N" =~ ^[0-9]+$ ]] || { echo "bad PR number"; exit 1; }
+              out=$(gh api "repos/$UP/pulls/$N" | jq -c --arg fork "$FORK" --arg authors "$AUTHORS" "$pr_filter")
+              [ -n "$out" ] || { echo "PR #$N: head is not in $FORK or author not allowlisted; refusing to build"; exit 1; }
+              echo "$out" >>"$cands" ;;
+            branch:*)
+              NAME="${TARGET#branch:}"
+              [[ "$NAME" =~ ^[A-Za-z0-9._/-]{1,200}$ ]] || { echo "bad branch name"; exit 1; }
+              # never build anything under deploy/
+              [[ "$NAME" =~ ^deploy/ ]] && { echo "refusing deploy/* branches"; exit 1; }
+              sha=$(gh api "repos/$FORK/branches/$NAME" --jq .commit.sha)
+              jq -nc --arg repo "$FORK" --arg ref "$NAME" --arg sha "$sha" \
+                '{kind:"branch", pr:0, repo:$repo, ref:$ref, sha:$sha}' >>"$cands" ;;
+            *) echo "unknown target: $TARGET"; exit 1 ;;
+          esac
+
+          items=$(mktemp)
+          while read -r c; do
+            [ -n "$c" ] || continue
+            kind=$(jq -r .kind <<<"$c"); sha=$(jq -r .sha <<<"$c"); pr=$(jq -r .pr <<<"$c"); ref=$(jq -r .ref <<<"$c")
+            sha7="${sha:0:7}"
+            slug=$(printf '%s' "$ref" | tr '[:upper:]' '[:lower:]' | sed -E 's#[^a-z0-9._-]+#-#g; s#^-+|-+$##g' | cut -c1-80)
+            case "$kind" in
+              pr) float="pr-$pr" ;;
+              upstream-main) float="upstream-main" ;;
+              branch) float="branch-$slug" ;;
+            esac
+            shatag="sha-$sha7$SUF"; floattag="$float$SUF"
+            sha_dg=$(docker buildx imagetools inspect "$IMAGE:$shatag" --format '{{.Manifest.Digest}}' 2>/dev/null || true)
+            flt_dg=$(docker buildx imagetools inspect "$IMAGE:$floattag" --format '{{.Manifest.Digest}}' 2>/dev/null || true)
+            if [ "$FORCE" = "true" ] || [ -z "$sha_dg" ]; then action=build
+            elif [ "$sha_dg" != "$flt_dg" ]; then action=retag
+            else echo "up to date: $floattag -> $shatag"; continue; fi
+            jq -c --arg slug "$slug" --arg sha7 "$sha7" --arg float "$floattag" --arg shatag "$shatag" \
+                  --arg action "$action" --arg variant "$VARIANT" \
+              '. + {slug:$slug, sha7:$sha7, float_tag:$float, sha_tag:$shatag, action:$action, variant:$variant,
+                    key:("\($variant)-\(.kind)-\(if .kind=="pr" then (.pr|tostring) elif .kind=="branch" then $slug else "main" end)")}' \
+              <<<"$c" >>"$items"
+          done <"$cands"
+
+          matrix=$(jq -sc --argjson max "$MAX_BUILDS_PER_RUN" '{include: .[:$max]}' "$items")
+          count=$(jq -r '.include | length' <<<"$matrix")
+          echo "matrix=$matrix" >>"$GITHUB_OUTPUT"
+          echo "count=$count" >>"$GITHUB_OUTPUT"
+          { echo "### Plan"; echo; echo "- items needing work: $count (cap $MAX_BUILDS_PER_RUN per run)"; \
+            jq -r '.include[] | "- `\(.float_tag)` \(.action) @ \(.sha7) (\(.repo)@\(.ref))"' <<<"$matrix"; } >>"$GITHUB_STEP_SUMMARY"
+
+      - name: Save poll state
+        if: steps.gate.outputs.proceed == 'true' && steps.plan.outputs.count != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/pr-images-poll
+          key: pr-images-poll-${{ github.run_id }}-${{ github.run_attempt }}
+
+  build:
+    name: ${{ matrix.action }} ${{ matrix.float_tag }}
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    # a newer push to the same PR/branch supersedes an in-flight build of the same target
+    concurrency:
+      group: pr-images-${{ matrix.key }}
+      cancel-in-progress: true
+    steps:
+      - name: Log in to GHCR (retag path)
+        if: matrix.action == 'retag'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Retag only (image for this sha already exists)
+        if: matrix.action == 'retag'
+        env:
+          M_FLOAT: ${{ matrix.float_tag }}
+          M_SHA: ${{ matrix.sha_tag }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/mediacms"
+          docker buildx imagetools create -t "$IMAGE:$M_FLOAT" "$IMAGE:$M_SHA"
+          echo "retagged \`$IMAGE:$M_FLOAT\` -> \`$M_SHA\`" >>"$GITHUB_STEP_SUMMARY"
+
+      # ---- everything below runs only for action == build ----
+      - name: Check out the target (pinned to the planned sha)
+        if: matrix.action == 'build'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        if: matrix.action == 'build'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # Inline copy of upstream's .github/actions/build-static so older PR branches that
+      # predate that action still build. Tolerates directories that a branch does not have.
+      - name: Build static assets
+        if: matrix.action == 'build'
+        run: |
+          set -euo pipefail
+          for d in video-editor chapters-editor video-js; do
+            if [ -d "frontend-tools/$d" ]; then
+              (cd "frontend-tools/$d" && yarn install --frozen-lockfile && yarn build:django)
+            else
+              echo "::warning::frontend-tools/$d not present in this tree; skipped"
+            fi
+          done
+          (cd frontend && npm install && npm run dist)
+          mkdir -p static && cp -r frontend/dist/static/* static/
+
+      - name: Compute metadata, tags and labels
+        if: matrix.action == 'build'
+        id: meta
+        env:
+          GH_TOKEN: ${{ github.token }}   # only this step gets the token env (compare API read)
+          M_KIND: ${{ matrix.kind }}
+          M_PR: ${{ matrix.pr }}
+          M_REPO: ${{ matrix.repo }}
+          M_REF: ${{ matrix.ref }}
+          M_SHA: ${{ matrix.sha }}
+          M_SHA7: ${{ matrix.sha7 }}
+          M_FLOAT: ${{ matrix.float_tag }}
+          M_SHATAG: ${{ matrix.sha_tag }}
+          M_VARIANT: ${{ matrix.variant }}
+        run: |
+          set -euo pipefail
+          UP="$UPSTREAM_REPO"
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/mediacms"
+          UPVER=$(sed -nE 's/^VERSION *= *"([^"]+)".*/\1/p' cms/version.py)
+          [ -n "$UPVER" ] || { echo "could not read cms/version.py VERSION"; exit 1; }
+          case "$M_KIND" in
+            pr) LOCAL="pr${M_PR}" ; PAGE="https://github.com/$UP/pull/$M_PR" ;;
+            upstream-main) LOCAL="main" ; PAGE="https://github.com/$UP/commit/$M_SHA" ;;
+            branch) LOCAL="branch" ; PAGE="https://github.com/$M_REPO/tree/$M_REF" ;;
+          esac
+          VERSION="${UPVER}+${LOCAL}.g${M_SHA7}"        # PEP 440 local version / SemVer build metadata
+
+          # where this head sits relative to upstream main (best effort; labels say "unknown" on failure)
+          if [ "$M_KIND" = "upstream-main" ]; then
+            BASE_SHA="$M_SHA"; AHEAD=0; BEHIND=0
+          else
+            OWNER="${M_REPO%%/*}"
+            if cmp=$(gh api "repos/$UP/compare/main...${OWNER}:${M_SHA}" 2>/dev/null); then
+              BASE_SHA=$(jq -r .merge_base_commit.sha <<<"$cmp"); AHEAD=$(jq -r .ahead_by <<<"$cmp"); BEHIND=$(jq -r .behind_by <<<"$cmp")
+            else BASE_SHA=unknown; AHEAD=unknown; BEHIND=unknown; fi
+          fi
+          NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+          {
+            echo "tags<<EOT"; echo "$IMAGE:$M_FLOAT"; echo "$IMAGE:$M_SHATAG"; echo "EOT"
+            echo "labels<<EOT"
+            echo "org.opencontainers.image.title=MediaCMS ($M_VARIANT) - PR/branch test image"
+            echo "org.opencontainers.image.description=Test build of $M_KIND $M_REF at $M_SHA7. Not a release."
+            echo "org.opencontainers.image.licenses=AGPL-3.0"
+            echo "org.opencontainers.image.created=$NOW"
+            echo "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY"
+            echo "org.opencontainers.image.url=$PAGE"
+            echo "org.opencontainers.image.revision=$M_SHA"
+            echo "org.opencontainers.image.version=$VERSION"
+            echo "io.github.mrjoshuap-hq.mediacms.kind=$M_KIND"
+            echo "io.github.mrjoshuap-hq.mediacms.pr=$M_PR"
+            echo "io.github.mrjoshuap-hq.mediacms.ref=$M_REF"
+            echo "io.github.mrjoshuap-hq.mediacms.source-repo=$M_REPO"
+            echo "io.github.mrjoshuap-hq.mediacms.upstream-version=$UPVER"
+            echo "io.github.mrjoshuap-hq.mediacms.upstream-base=$BASE_SHA"
+            echo "io.github.mrjoshuap-hq.mediacms.ahead-of-upstream-main=$AHEAD"
+            echo "io.github.mrjoshuap-hq.mediacms.behind-upstream-main=$BEHIND"
+            echo "io.github.mrjoshuap-hq.mediacms.variant=$M_VARIANT"
+            echo "io.github.mrjoshuap-hq.mediacms.workflow-run=$RUN_URL"
+            echo "EOT"
+            echo "build_args<<EOT"
+            echo "BUILD_KIND=$M_KIND"; echo "BUILD_PR=$M_PR"; echo "BUILD_REF=$M_REF"; echo "BUILD_REPO=$M_REPO"
+            echo "BUILD_SHA=$M_SHA"; echo "BUILD_VERSION=$VERSION"; echo "BUILD_UPSTREAM_VERSION=$UPVER"
+            echo "BUILD_UPSTREAM_BASE=$BASE_SHA"; echo "BUILD_BEHIND=$BEHIND"; echo "BUILD_AHEAD=$AHEAD"
+            echo "BUILD_URL=$PAGE"; echo "BUILD_DATE=$NOW"; echo "BUILD_RUN_URL=$RUN_URL"
+            echo "EOT"
+            echo "target=pr-$M_VARIANT"
+          } >>"$GITHUB_OUTPUT"
+
+      # Overlay = CI-only files, outside the checkout, passed as a named build context.
+      # Nothing here is committed to any PR branch or sent upstream.
+      - name: Prepare overlay and Dockerfile
+        if: matrix.action == 'build'
+        run: |
+          set -euo pipefail
+          grep -qE '^FROM .* AS base$' Dockerfile && grep -qE '^FROM .* AS full$' Dockerfile \
+            || { echo "Dockerfile no longer has 'base' and 'full' stages; overlay needs an update"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/overlay"
+          cat > "$RUNNER_TEMP/overlay/apply.py" <<'PY'
+          import html, json, os, pathlib, re, sys
+
+          root = pathlib.Path(os.environ.get("MEDIACMS_ROOT", "/home/mediacms.io/mediacms"))
+          e = os.environ.get
+          kind, pr, ref = e("BUILD_KIND", ""), e("BUILD_PR", "0"), e("BUILD_REF", "")
+          sha = e("BUILD_SHA", ""); sha7 = sha[:7]
+          upver, version = e("BUILD_UPSTREAM_VERSION", ""), e("BUILD_VERSION", "")
+          if not (kind and sha and version):
+              sys.exit("apply.py: BUILD_KIND, BUILD_SHA and BUILD_VERSION are required")
+
+          if kind == "pr":
+              head = f"PR #{pr}"
+          elif kind == "upstream-main":
+              head = "upstream main"
+          else:
+              head = f"branch {ref}"
+          text = f"{head} \u00b7 {sha7} \u00b7 v{upver}"
+          tip = (f"{head}\ncommit {sha}\nversion {version}\nupstream base {e('BUILD_UPSTREAM_BASE', '')} "
+                 f"(+{e('BUILD_AHEAD', '?')} / -{e('BUILD_BEHIND', '?')} vs upstream main)\n"
+                 f"built {e('BUILD_DATE', '')}\nrun {e('BUILD_RUN_URL', '')}\n"
+                 "Test image - not a release.")
+
+          def esc(s):  # HTML-escape, and defuse Django template syntax
+              return html.escape(s, quote=True).replace("{", "&#123;").replace("}", "&#125;")
+
+          MARK = "<!-- pr-image-badge -->"
+          badge = (
+              f'{MARK}<a id="pr-image-badge" href="{esc(e("BUILD_URL", "#"))}" target="_blank" rel="noopener" '
+              f'title="{esc(tip)}" style="position:fixed;right:8px;bottom:8px;z-index:2147483000;'
+              "font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#1b1b1b;color:#fff;"
+              "opacity:.88;padding:3px 10px;border-radius:11px;text-decoration:none;"
+              f'box-shadow:0 1px 4px rgba(0,0,0,.4)">{esc(text)}</a>\n'
+          )
+
+          patched = []
+          for rel in ("templates/root.html", "templates/admin/base.html"):
+              p = root / rel
+              src = p.read_text(encoding="utf-8")
+              if MARK in src:
+                  continue
+              i = src.rfind("</body>")
+              if i < 0:
+                  sys.exit(f"apply.py: no </body> in {rel}; overlay needs an update")
+              p.write_text(src[:i] + badge + src[i:], encoding="utf-8")
+              patched.append(rel)
+
+          info = {k: e(v, "") for k, v in {
+              "kind": "BUILD_KIND", "pr": "BUILD_PR", "ref": "BUILD_REF", "source_repo": "BUILD_REPO",
+              "sha": "BUILD_SHA", "version": "BUILD_VERSION", "upstream_version": "BUILD_UPSTREAM_VERSION",
+              "upstream_base": "BUILD_UPSTREAM_BASE", "ahead_of_upstream_main": "BUILD_AHEAD",
+              "behind_upstream_main": "BUILD_BEHIND", "url": "BUILD_URL", "built_at": "BUILD_DATE",
+              "workflow_run": "BUILD_RUN_URL"}.items()}
+          info["pr"] = int(info["pr"] or 0)
+          info["sha7"] = sha7
+          (root / "static").mkdir(exist_ok=True)
+          (root / "static" / "build-info.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+          print("overlay applied:", patched, "+ static/build-info.json")
+          PY
+
+          cp Dockerfile "$RUNNER_TEMP/Dockerfile.pr"
+          printf '\n' >>"$RUNNER_TEMP/Dockerfile.pr"
+          for s in base full; do
+            cat >>"$RUNNER_TEMP/Dockerfile.pr" <<EOF
+          ############ PR-IMAGES OVERLAY ($s) - CI only ############
+          FROM $s AS pr-$s
+          ARG BUILD_KIND BUILD_PR BUILD_REF BUILD_REPO BUILD_SHA BUILD_VERSION BUILD_UPSTREAM_VERSION \\
+              BUILD_UPSTREAM_BASE BUILD_BEHIND BUILD_AHEAD BUILD_URL BUILD_DATE BUILD_RUN_URL
+          ENV BUILD_KIND=\$BUILD_KIND BUILD_PR=\$BUILD_PR BUILD_REF=\$BUILD_REF BUILD_REPO=\$BUILD_REPO \\
+              BUILD_SHA=\$BUILD_SHA BUILD_VERSION=\$BUILD_VERSION BUILD_UPSTREAM_VERSION=\$BUILD_UPSTREAM_VERSION \\
+              BUILD_UPSTREAM_BASE=\$BUILD_UPSTREAM_BASE BUILD_BEHIND=\$BUILD_BEHIND BUILD_AHEAD=\$BUILD_AHEAD \\
+              BUILD_URL=\$BUILD_URL BUILD_DATE=\$BUILD_DATE BUILD_RUN_URL=\$BUILD_RUN_URL
+          RUN --mount=type=bind,from=overlay,target=/overlay python3 /overlay/apply.py
+
+          EOF
+          done
+          echo "--- appended stages:"; sed -n '/PR-IMAGES OVERLAY/,$p' "$RUNNER_TEMP/Dockerfile.pr"
+
+      # Log in only now: the PR tree's yarn/npm scripts ran above and must not see registry credentials.
+      - name: Log in to GHCR (build path)
+        if: matrix.action == 'build'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        if: matrix.action == 'build'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build and push
+        if: matrix.action == 'build'
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ runner.temp }}/Dockerfile.pr
+          build-contexts: overlay=${{ runner.temp }}/overlay
+          target: ${{ steps.meta.outputs.target }}
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ steps.meta.outputs.build_args }}
+          # Caches written by runs on the default branch are readable by every later run.
+          cache-from: type=gha,scope=pr-images-${{ matrix.variant }}
+          cache-to: type=gha,mode=max,scope=pr-images-${{ matrix.variant }}
+
+      - name: Summary
+        if: matrix.action == 'build'
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          { echo "### Pushed"; echo; echo "digest: \`$DIGEST\`"; echo; \
+            while read -r t; do echo "- \`$t\`"; done <<<"$TAGS"; } >>"$GITHUB_STEP_SUMMARY"

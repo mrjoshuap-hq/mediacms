@@ -56,5 +56,10 @@ done
 
 test -e /usr/local/bin/qt-faststart || fail "qt-faststart is missing from /usr/local/bin/qt-faststart"
 test -x /usr/local/bin/qt-faststart || fail "qt-faststart is not executable"
+qt_faststart_status=0
+qt_faststart_output="$(/usr/local/bin/qt-faststart 2>&1)" || qt_faststart_status=$?
+[[ "$qt_faststart_status" -eq 0 ]] || fail "qt-faststart exited ${qt_faststart_status}, expected 0"
+printf '%s\n' "$qt_faststart_output" | grep -q "Usage: qt-faststart" \
+    || fail "qt-faststart did not print Usage: qt-faststart"
 
 echo "assert_ffmpeg_parity: ffmpeg 8.1.4 GPL self-build checks passed"

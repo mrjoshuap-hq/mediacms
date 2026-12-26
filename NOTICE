@@ -4,18 +4,19 @@ MediaCMS third-party notice
 This file records third-party components redistributed with MediaCMS
 container images built from this repository.
 
-FFmpeg 8.1.4 (build4)
+FFmpeg 8.1.4 (build5)
 ---------------------
 
-MediaCMS linux/amd64 images bundle static FFmpeg and FFprobe binaries
-from the pinned GPLv3 self-build:
+MediaCMS linux/amd64 images bundle static FFmpeg, FFprobe, and
+qt-faststart binaries from the pinned GPLv3 self-build. The MediaCMS
+7.2.0 donor image is no longer used for these tools.
 
 - Binary image:
-  ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64@sha256:9d8214a04e0b6d95678b02f7d304250466e55b418332d0b33b0305b4974e072b
+  ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64@sha256:fd6cb90bbdf42c507a0409d11ad6e90c1b2cddd17f7d7683c0c106976f44131e
 - Corresponding-source image:
-  ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64-source@sha256:0747748da86774ec4ddc3ac28a8261f9d24cea9a06eee0ebaf1c07faf2654102
+  ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64-source@sha256:856a1bec6dba6bfcbd631ec272179faab6f5c4fa533d2521060ce320f320c173
 - GitHub Release:
-  https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build4
+  https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build5
 
 The FFmpeg programs are free software. You can redistribute them and/or
 modify them under the terms of the GNU General Public License as
@@ -34,8 +35,7 @@ image /BUILDINFO.json and /NOTICE, including zlib, x264, x265, libvpx,
 dav1d, SVT-AV1, Opus, libogg, libvorbis, LAME, libwebp, zimg, libass,
 FreeType, FriBidi, HarfBuzz, libvmaf, libdrm, libva, and
 nv-codec-headers. Host glibc and other essential system libraries remain
-dynamically linked from the host. This linux/amd64 build requires glibc
-2.43 or newer.
+dynamically linked from the host.
 
 Corresponding source
 --------------------
@@ -43,12 +43,12 @@ Corresponding source
 Anyone who receives a MediaCMS image that contains these FFmpeg binaries
 may obtain the complete corresponding source from the paired GHCR image:
 
-  ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64-source@sha256:0747748da86774ec4ddc3ac28a8261f9d24cea9a06eee0ebaf1c07faf2654102
+  ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64-source@sha256:856a1bec6dba6bfcbd631ec272179faab6f5c4fa533d2521060ce320f320c173
 
 The same corresponding-source bundle is published with the immutable
 GitHub Release:
 
-  https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build4
+  https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build5
 
-Pin values, including the SHA-256 checksums of /ffmpeg and /ffprobe, are
-recorded in deploy/docker/ffmpeg.pin.
+Pin values, including the SHA-256 checksums of /ffmpeg, /ffprobe, and
+/qt-faststart, are recorded in deploy/docker/ffmpeg.pin.

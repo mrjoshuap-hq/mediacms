@@ -1,10 +1,11 @@
 # Pinned FFmpeg 8.1.4 GPLv3 self-build (linux/amd64).
 # Digest-pin both the binary image and its paired corresponding-source image.
 FFMPEG_VERSION=8.1.4
-FFMPEG_BUILD=build4
-FFMPEG_IMAGE_AMD64=ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64@sha256:9d8214a04e0b6d95678b02f7d304250466e55b418332d0b33b0305b4974e072b
-FFMPEG_SOURCE_IMAGE_AMD64=ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64-source@sha256:0747748da86774ec4ddc3ac28a8261f9d24cea9a06eee0ebaf1c07faf2654102
-FFMPEG_RELEASE_URL=https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build4
-# SHA-256 of /ffmpeg and /ffprobe from the binary image /SHA256SUMS.
-FFMPEG_SHA256=b5a171bce3e230f8ff867d275a2f2026889355966580ae36d4f4fac0b0cc598f
-FFPROBE_SHA256=b72438dcae1d6cf4e33afa178cbd6a1b6e6c0c9144953d25e79d5263a74f07a2
+FFMPEG_BUILD=build5
+FFMPEG_IMAGE_AMD64=ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64@sha256:fd6cb90bbdf42c507a0409d11ad6e90c1b2cddd17f7d7683c0c106976f44131e
+FFMPEG_SOURCE_IMAGE_AMD64=ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64-source@sha256:856a1bec6dba6bfcbd631ec272179faab6f5c4fa533d2521060ce320f320c173
+FFMPEG_RELEASE_URL=https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build5
+# SHA-256 of /ffmpeg, /ffprobe, and /qt-faststart from the binary image /SHA256SUMS.
+FFMPEG_SHA256=4277b7290a25329279528b443a7b6b193a943d3d4bf4017a5bc5cd66dfc4204c
+FFPROBE_SHA256=e9406d1f55df97a839261cc7b97b1c0eb8ba1ff16c9666f549126841dc109e20
+QT_FASTSTART_SHA256=a5cfc2dafa19603cf97205574dc1db6a0108c19053e802f0f46739bd1e7c1530

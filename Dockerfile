@@ -1,4 +1,4 @@
-FROM ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64@sha256:9d8214a04e0b6d95678b02f7d304250466e55b418332d0b33b0305b4974e072b AS ffmpeg-bin
+FROM ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64@sha256:fd6cb90bbdf42c507a0409d11ad6e90c1b2cddd17f7d7683c0c106976f44131e AS ffmpeg-bin
 
 FROM python:3.13.16-slim-trixie AS build-image
 
@@ -79,19 +79,21 @@ RUN if [ "$DEVELOPMENT_MODE" = "True" ]; then \
         rm -rf /var/lib/apt/lists/*; \
     fi
 
-# Copy the pinned FFmpeg 8.1.4 self-build, keep qt-faststart from the MediaCMS
-# donor image, and copy Bento4 from the build image.
+# Copy the pinned FFmpeg 8.1.4 self-build, including qt-faststart, and copy
+# Bento4 from the build image.
 COPY --from=ffmpeg-bin /ffmpeg /usr/local/bin/ffmpeg
 COPY --from=ffmpeg-bin /ffprobe /usr/local/bin/ffprobe
-COPY --from=mediacms/mediacms:7.2.0@sha256:2767185c22196008aa9af1df7d33f00010e0bacf7c2a974f9d59cf3383550005 /usr/local/bin/qt-faststart /usr/local/bin/qt-faststart
+COPY --from=ffmpeg-bin /qt-faststart /usr/local/bin/qt-faststart
 COPY --from=ffmpeg-bin /SHA256SUMS /tmp/ffmpeg-SHA256SUMS
 COPY deploy/docker/ffmpeg.pin /tmp/ffmpeg.pin
 RUN chmod 755 /usr/local/bin/ffmpeg /usr/local/bin/ffprobe /usr/local/bin/qt-faststart && \
     set -a && . /tmp/ffmpeg.pin && set +a && \
     echo "${FFMPEG_SHA256}  /usr/local/bin/ffmpeg" | sha256sum -c - && \
     echo "${FFPROBE_SHA256}  /usr/local/bin/ffprobe" | sha256sum -c - && \
+    echo "${QT_FASTSTART_SHA256}  /usr/local/bin/qt-faststart" | sha256sum -c - && \
     grep -F "${FFMPEG_SHA256}  ffmpeg" /tmp/ffmpeg-SHA256SUMS && \
     grep -F "${FFPROBE_SHA256}  ffprobe" /tmp/ffmpeg-SHA256SUMS && \
+    grep -F "${QT_FASTSTART_SHA256}  qt-faststart" /tmp/ffmpeg-SHA256SUMS && \
     rm -f /tmp/ffmpeg.pin /tmp/ffmpeg-SHA256SUMS
 COPY --from=build-image /home/mediacms.io/bento4 /home/mediacms.io/bento4
 

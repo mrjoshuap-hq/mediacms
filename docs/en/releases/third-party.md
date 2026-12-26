@@ -2,15 +2,15 @@
 
 MediaCMS redistributes a pinned GPLv3 FFmpeg self-build in the linux/amd64 container image. This page records the license, the bundled libraries, and how to obtain corresponding source.
 
-## FFmpeg 8.1.4 (`build4`)
+## FFmpeg 8.1.4 (`build5`)
 
-The image copies `ffmpeg` and `ffprobe` from this digest-pinned binary image:
+The image copies `ffmpeg`, `ffprobe`, and `qt-faststart` from this digest-pinned binary image:
 
 ```text
-ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64@sha256:9d8214a04e0b6d95678b02f7d304250466e55b418332d0b33b0305b4974e072b
+ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64@sha256:fd6cb90bbdf42c507a0409d11ad6e90c1b2cddd17f7d7683c0c106976f44131e
 ```
 
-`qt-faststart` still comes from the existing MediaCMS donor image. Pin values and binary checksums live in `deploy/docker/ffmpeg.pin`.
+The MediaCMS 7.2.0 donor image is no longer used for these tools. Pin values and binary checksums live in `deploy/docker/ffmpeg.pin`.
 
 The FFmpeg programs are free software. You can redistribute them and/or modify them under the GNU General Public License, version 3 or (at your option) any later version (`GPL-3.0-or-later`). The self-build uses `--enable-gpl` and `--enable-version3`. `ffmpeg -L` reports GPL version 3 or later.
 
@@ -42,19 +42,19 @@ The linux/amd64 self-build statically links the libraries listed in the binary i
 | libva 2.24.1 | MIT |
 | nv-codec-headers 12.2.72.0 | MIT |
 
-Host glibc and the other essential system libraries remain dynamically linked from the host. This linux/amd64 build requires glibc 2.43 or newer. The repository root `NOTICE` file records the same offer in plain text.
+Host glibc and the other essential system libraries remain dynamically linked from the host. The repository root `NOTICE` file records the same offer in plain text.
 
 ## Corresponding source
 
 Anyone who receives a MediaCMS image that contains these binaries may obtain the complete corresponding source from the paired GHCR image:
 
 ```text
-ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64-source@sha256:0747748da86774ec4ddc3ac28a8261f9d24cea9a06eee0ebaf1c07faf2654102
+ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64-source@sha256:856a1bec6dba6bfcbd631ec272179faab6f5c4fa533d2521060ce320f320c173
 ```
 
 The immutable GitHub Release also publishes the matching source bundle:
 
-[ffmpeg-8.1.4-build4](https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build4)
+[ffmpeg-8.1.4-build5](https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build5)
 
 ## Related pages
 

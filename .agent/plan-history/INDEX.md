@@ -3,7 +3,7 @@
 Archive of plans for this MediaCMS fork: Cursor plans and Architect design notes.
 Live plans remain in `~/.cursor/plans/`; this folder is the project snapshot.
 
-**Latest snapshot:** 2026-12-26T23:30:59+00:00
+**Latest snapshot:** 2026-12-26T23:38:59+00:00
 **Count:** 55 plans
 
 See `manifest.json` for machine-readable metadata. Archival workflow: `skills/plan-history/SKILL.md`.

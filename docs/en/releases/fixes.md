@@ -46,7 +46,7 @@ These are intentional. Operators often report them as regressions after upgrade.
 
 ## amd64 media tools in the image
 
-The Dockerfile does not download a fresh FFmpeg each build. It **copies** `ffmpeg`, `ffprobe`, and `qt-faststart` from the pinned linux/amd64 self-build in `deploy/docker/ffmpeg.pin`. Those sources are frozen **linux/amd64** binaries. Bento4 is still the upstream **x86_64** SDK zip. See [Third-party notices](third-party.md).
+The Dockerfile does not download a fresh FFmpeg each build. It **copies** `ffmpeg`, `ffprobe`, and `qt-faststart` from the pinned linux/amd64 self-build in `deploy/docker/ffmpeg.pin`. Those sources are frozen **linux/amd64** binaries. Bento4 is built from the pinned upstream commit in `deploy/docker/bento4.pin`. See [Third-party notices](third-party.md).
 
 On an **arm64** host (Apple Silicon), `make docker-build` may show BuildKit:
 
@@ -56,7 +56,7 @@ WARN: InvalidBaseImagePlatform: Base image ghcr.io/mrjoshuap-hq/ffmpeg-static:â€
 
 | What you see | What it means |
 |--------------|---------------|
-| The warning | Your build platform is arm64; the FFmpeg self-build (and Bento4 zip) are amd64 |
+| The warning | Your build platform is arm64; the FFmpeg self-build is amd64 |
 | Build still finishes | Docker often emulates amd64 steps; the image can still tag successfully |
 | Slow or flaky encode / HLS | amd64 binaries under QEMU/Rosetta, or a Bento4 binary that cannot run natively |
 

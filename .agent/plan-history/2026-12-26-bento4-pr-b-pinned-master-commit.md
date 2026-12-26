@@ -40,6 +40,7 @@ Replace the prebuilt Bento4 SDK 1-6-0-637 x86_64 zip downloaded from bok.net wit
 2. In the `build-image` stage, install git, cmake, g++, make, and ca-certificates. Fetch the exact pinned commit, verify `HEAD`, build with CMake Release, install the built executables into `/home/mediacms.io/bento4/bin/`, copy `Source/Python/utils` into `/home/mediacms.io/bento4/utils/`, and install the Python wrapper scripts including `mp4hls`. Fail the build if `bin/mp4hls`, `bin/mp42hls`, `bin/mp4info`, `bin/mp4dump`, or `utils/mp4-hls.py` is missing or not executable. Do not ship `docs/`.
 3. Keep `COPY --from=build-image /home/mediacms.io/bento4 /home/mediacms.io/bento4` in `base`. Run `scripts/assert_bento4_parity.sh` so `docker compose -f docker-compose-dev.yaml build` checks `mp4hls --help`, the CLI tools, and a 4-second H.264/AAC HLS smoke package.
 4. Publish the GPL-2.0-or-later notice and corresponding-source location in `NOTICE` and `docs/en/releases/third-party.md`.
+5. Update remaining install notes that still described Bento4 as an x86_64 SDK zip so they match the source-built packaging.
 
 ## Out of scope
 

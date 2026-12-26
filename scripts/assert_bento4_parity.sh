@@ -26,7 +26,11 @@ need_exec "$BENTO4_ROOT/utils/mp4-hls.py"
 for tool in mp42hls mp4info mp4dump; do
     status=0
     output="$("$BENTO4_ROOT/bin/$tool" 2>&1)" || status=$?
-    [[ -n "$output" ]] || fail "$tool produced no output (exit ${status})"
+    [[ "$status" -eq 1 ]] || fail "$tool exited ${status}, expected usage status 1"
+    printf '%s\n' "$output" | grep -q "Bento4 Version" \
+        || fail "$tool did not print a Bento4 version banner"
+    printf '%s\n' "$output" | grep -q "usage: ${tool}" \
+        || fail "$tool did not print usage: ${tool}"
 done
 
 test -x /usr/local/bin/ffmpeg || fail "ffmpeg is missing from /usr/local/bin/ffmpeg"
@@ -34,6 +38,11 @@ test -x /usr/local/bin/ffmpeg || fail "ffmpeg is missing from /usr/local/bin/ffm
     -f lavfi -i sine=frequency=1000:duration=4 \
     -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest /tmp/smoke.mp4 \
     >/tmp/ffmpeg-smoke.log 2>&1 || fail "ffmpeg failed to synthesize /tmp/smoke.mp4"
+
+"$BENTO4_ROOT/bin/mp4info" /tmp/smoke.mp4 >/dev/null \
+    || fail "mp4info failed to read /tmp/smoke.mp4"
+"$BENTO4_ROOT/bin/mp4dump" /tmp/smoke.mp4 >/dev/null \
+    || fail "mp4dump failed to read /tmp/smoke.mp4"
 
 "$BENTO4_ROOT/bin/mp4hls" --segment-duration=4 --output-dir=/tmp/hls_smoke /tmp/smoke.mp4 \
     || fail "mp4hls failed to package /tmp/smoke.mp4"

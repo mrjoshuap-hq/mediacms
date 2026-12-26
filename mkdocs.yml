@@ -104,6 +104,7 @@ nav:
           - Models and migrations: releases/migrations.md
           - Frontend: releases/frontend.md
           - Upgrade tips: releases/upgrade-tips.md
+          - Third-party notices: releases/third-party.md
     - Getting started:
           - getting-started/index.md
           - Install with Docker: getting-started/install.md

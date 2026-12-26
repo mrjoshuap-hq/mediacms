@@ -54,6 +54,7 @@ Open [Compare lines](compare.md) for the full matrix by feature, fix, model, and
 | [Models and migrations](migrations.md) | Database and model changes you must apply |
 | [Frontend](frontend.md) | When you must rebuild React bundles and copy static files |
 | [Upgrade tips](upgrade-tips.md) | `manage.py`, Make, Docker, and admin portal commands for known problems |
+| [Third-party notices](third-party.md) | GPL FFmpeg self-build license and corresponding-source offer |
 
 ## Related reference
 

@@ -220,7 +220,7 @@ See [Processing](../guides/admin/processing.md).
 
 ## Apple Silicon Docker build
 
-If `make docker-build` prints `InvalidBaseImagePlatform` for `mediacms/mediacms:7.2.0`, the build is still often usable. The Dockerfile copies **amd64** FFmpeg from that pinned donor image and still installs the **x86_64** Bento4 zip. Encode and HLS can be slow or fail under emulation.
+If `make docker-build` prints `InvalidBaseImagePlatform` for the pinned FFmpeg self-build, the build is still often usable. The Dockerfile copies **amd64** FFmpeg from that image and still installs the **x86_64** Bento4 zip. Encode and HLS can be slow or fail under emulation.
 
 Full detail: [amd64 media tools in the image](fixes.md#amd64-media-tools-in-the-image). Prefer amd64 workers for reliable encoding tests, or point the FFmpeg / `mp4hls` settings at native binaries.
 

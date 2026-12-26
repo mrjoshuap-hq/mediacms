@@ -1,6 +1,6 @@
 # Third-party notices
 
-MediaCMS redistributes a pinned GPLv3 FFmpeg self-build in the linux/amd64 container image. This page records the license, the bundled libraries, and how to obtain corresponding source.
+MediaCMS redistributes a pinned GPLv3 FFmpeg self-build and a Bento4 build from a pinned upstream commit in the linux/amd64 container image. This page records the licenses, the bundled libraries, and how to obtain corresponding source.
 
 ## FFmpeg 8.1.4 (`build5`)
 
@@ -55,6 +55,20 @@ ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64-source@sha256
 The immutable GitHub Release also publishes the matching source bundle:
 
 [ffmpeg-8.1.4-build5](https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build5)
+
+## Bento4
+
+The image builds Bento4 from this pinned upstream commit and installs the tools under `/home/mediacms.io/bento4/{bin,utils}`:
+
+```text
+ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2
+```
+
+Pin values live in `deploy/docker/bento4.pin`. Bento4 is free software. You can redistribute it and/or modify it under the GNU General Public License, version 2 or (at your option) any later version (`GPL-2.0-or-later`).
+
+Anyone who receives a MediaCMS image that contains these Bento4 binaries may obtain the corresponding source from:
+
+[Bento4 at ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2](https://github.com/axiomatic-systems/Bento4/tree/ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2)
 
 ## Related pages
 

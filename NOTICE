@@ -52,3 +52,22 @@ GitHub Release:
 
 Pin values, including the SHA-256 checksums of /ffmpeg, /ffprobe, and
 /qt-faststart, are recorded in deploy/docker/ffmpeg.pin.
+
+Bento4
+------
+
+MediaCMS linux/amd64 images build Bento4 from the pinned upstream
+master commit and install the command-line tools and Python utilities
+under /home/mediacms.io/bento4/{bin,utils}.
+
+- Repository: https://github.com/axiomatic-systems/Bento4.git
+- Commit: ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2
+- Corresponding source:
+  https://github.com/axiomatic-systems/Bento4/tree/ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2
+
+Bento4 is free software. You can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation, either version 2 of the License, or (at your
+option) any later version (SPDX: GPL-2.0-or-later).
+
+Pin values are recorded in deploy/docker/bento4.pin.

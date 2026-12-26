@@ -46,12 +46,12 @@ These are intentional. Operators often report them as regressions after upgrade.
 
 ## amd64 media tools in the image
 
-The Dockerfile does not download a fresh FFmpeg each build. It **copies** `ffmpeg`, `ffprobe`, and `qt-faststart` from a pinned upstream image (`mediacms/mediacms:7.2.0@sha256:…`). That donor is a frozen **linux/amd64** source of binaries, not the app version you run. Bento4 is still the upstream **x86_64** SDK zip.
+The Dockerfile does not download a fresh FFmpeg each build. It **copies** `ffmpeg` and `ffprobe` from the pinned linux/amd64 self-build in `deploy/docker/ffmpeg.pin`, and it still copies `qt-faststart` from the pinned upstream image (`mediacms/mediacms:7.2.0@sha256:…`). Those sources are frozen **linux/amd64** binaries. Bento4 is still the upstream **x86_64** SDK zip. See [Third-party notices](third-party.md).
 
 On an **arm64** host (Apple Silicon), `make docker-build` may show BuildKit:
 
 ```text
-WARN: InvalidBaseImagePlatform: Base image mediacms/mediacms:7.2.0@sha256:…
+WARN: InvalidBaseImagePlatform: Base image ghcr.io/mrjoshuap-hq/ffmpeg-static:…
 ```
 
 | What you see | What it means |

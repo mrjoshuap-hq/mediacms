@@ -1,0 +1,10 @@
+# Pinned FFmpeg 8.1.4 GPLv3 self-build (linux/amd64).
+# Digest-pin both the binary image and its paired corresponding-source image.
+FFMPEG_VERSION=8.1.4
+FFMPEG_BUILD=build4
+FFMPEG_IMAGE_AMD64=ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64@sha256:9d8214a04e0b6d95678b02f7d304250466e55b418332d0b33b0305b4974e072b
+FFMPEG_SOURCE_IMAGE_AMD64=ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64-source@sha256:0747748da86774ec4ddc3ac28a8261f9d24cea9a06eee0ebaf1c07faf2654102
+FFMPEG_RELEASE_URL=https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build4
+# SHA-256 of /ffmpeg and /ffprobe from the binary image /SHA256SUMS.
+FFMPEG_SHA256=b5a171bce3e230f8ff867d275a2f2026889355966580ae36d4f4fac0b0cc598f
+FFPROBE_SHA256=b72438dcae1d6cf4e33afa178cbd6a1b6e6c0c9144953d25e79d5263a74f07a2

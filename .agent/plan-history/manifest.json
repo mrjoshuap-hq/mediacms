@@ -1,5 +1,16 @@
 [
   {
+    "file": "2026-12-26-ffmpeg-pr-a-selfbuild-8.1.4.md",
+    "date": "2026-12-26",
+    "updated": "2026-12-26T21:29:57+00:00",
+    "content_sha256": "821d57c4a13069db9ee036afe022f546bf9df5473511a8a41d2420e70a428a89",
+    "name": "FFmpeg PR-A self-build 8.1.4",
+    "overview": "Replace donor FFmpeg 7.0.2 binaries in the MediaCMS Dockerfile with the pinned linux/amd64 8.1.4-build4 GPLv3 self-build, and record the GPL corresponding-source offer.",
+    "todos": {
+      "completed": 4
+    }
+  },
+  {
     "file": "release_v10.0.0_promotion.plan.md",
     "date": "2026-11-14",
     "updated": "2026-11-14T19:41:11-05:00",

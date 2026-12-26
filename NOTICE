@@ -1,0 +1,54 @@
+MediaCMS third-party notice
+===========================
+
+This file records third-party components redistributed with MediaCMS
+container images built from this repository.
+
+FFmpeg 8.1.4 (build4)
+---------------------
+
+MediaCMS linux/amd64 images bundle static FFmpeg and FFprobe binaries
+from the pinned GPLv3 self-build:
+
+- Binary image:
+  ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64@sha256:9d8214a04e0b6d95678b02f7d304250466e55b418332d0b33b0305b4974e072b
+- Corresponding-source image:
+  ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64-source@sha256:0747748da86774ec4ddc3ac28a8261f9d24cea9a06eee0ebaf1c07faf2654102
+- GitHub Release:
+  https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build4
+
+The FFmpeg programs are free software. You can redistribute them and/or
+modify them under the terms of the GNU General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version
+(SPDX: GPL-3.0-or-later).
+
+The self-build is configured with --enable-gpl and --enable-version3.
+ffmpeg -L reports GPL version 3 or later.
+
+Bundled static libraries
+------------------------
+
+The linux/amd64 self-build links the libraries recorded in the binary
+image /BUILDINFO.json and /NOTICE, including zlib, x264, x265, libvpx,
+dav1d, SVT-AV1, Opus, libogg, libvorbis, LAME, libwebp, zimg, libass,
+FreeType, FriBidi, HarfBuzz, libvmaf, libdrm, libva, and
+nv-codec-headers. Host glibc and other essential system libraries remain
+dynamically linked from the host. This linux/amd64 build requires glibc
+2.43 or newer.
+
+Corresponding source
+--------------------
+
+Anyone who receives a MediaCMS image that contains these FFmpeg binaries
+may obtain the complete corresponding source from the paired GHCR image:
+
+  ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build4-linux-amd64-source@sha256:0747748da86774ec4ddc3ac28a8261f9d24cea9a06eee0ebaf1c07faf2654102
+
+The same corresponding-source bundle is published with the immutable
+GitHub Release:
+
+  https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build4
+
+Pin values, including the SHA-256 checksums of /ffmpeg and /ffprobe, are
+recorded in deploy/docker/ffmpeg.pin.

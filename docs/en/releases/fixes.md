@@ -42,7 +42,7 @@ These are intentional. Operators often report them as regressions after upgrade.
 | Migration / path field changes (password, sharded paths) | N/A | Medium | Medium | Run migrations; inventory with `upgrade_site` |
 | Old media stays on legacy paths until **Migrate paths** | N/A | Medium | Medium | Both layouts are served. Run **Migrate paths** from the **Manage pages** when you are ready. A failed item keeps its old layout |
 | Filesystem library in **Keep files on external mount** mode | N/A | Medium | Medium | Keep the mount at the same location. A move or unmount breaks playback of the original. Use **Copy into MediaCMS storage** if the library may move |
-| Docker build on **arm64** (Apple Silicon): amd64 FFmpeg / Bento4 | Medium | Medium | Medium | See [amd64 media tools in the image](#amd64-media-tools-in-the-image) |
+| Docker build on **arm64** (Apple Silicon): amd64 FFmpeg | Medium | Medium | Medium | See [amd64 media tools in the image](#amd64-media-tools-in-the-image) |
 
 ## amd64 media tools in the image
 
@@ -58,7 +58,7 @@ WARN: InvalidBaseImagePlatform: Base image ghcr.io/mrjoshuap-hq/ffmpeg-static:â€
 |--------------|---------------|
 | The warning | Your build platform is arm64; the FFmpeg self-build is amd64 |
 | Build still finishes | Docker often emulates amd64 steps; the image can still tag successfully |
-| Slow or flaky encode / HLS | amd64 binaries under QEMU/Rosetta, or a Bento4 binary that cannot run natively |
+| Slow or flaky encode | amd64 FFmpeg binaries under QEMU/Rosetta |
 
 Mitigations:
 

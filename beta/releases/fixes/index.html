@@ -506,6 +506,8 @@
       
         
       
+        
+      
     
     
     
@@ -801,6 +803,29 @@
   
   <span class="md-ellipsis">
     Upgrade tips
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../third-party/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Third-party notices
     
   </span>
   
@@ -3685,9 +3710,9 @@
 </tbody>
 </table>
 <h2 id="amd64-media-tools-in-the-image">amd64 media tools in the image<a class="headerlink" href="#amd64-media-tools-in-the-image" title="Permanent link">&para;</a></h2>
-<p>The Dockerfile does not download a fresh FFmpeg each build. It <strong>copies</strong> <code>ffmpeg</code>, <code>ffprobe</code>, and <code>qt-faststart</code> from a pinned upstream image (<code>mediacms/mediacms:7.2.0@sha256:…</code>). That donor is a frozen <strong>linux/amd64</strong> source of binaries, not the app version you run. Bento4 is still the upstream <strong>x86_64</strong> SDK zip.</p>
+<p>The Dockerfile does not download a fresh FFmpeg each build. It <strong>copies</strong> <code>ffmpeg</code>, <code>ffprobe</code>, and <code>qt-faststart</code> from the pinned linux/amd64 self-build in <code>deploy/docker/ffmpeg.pin</code>. Those sources are frozen <strong>linux/amd64</strong> binaries. Bento4 is still the upstream <strong>x86_64</strong> SDK zip. See <a href="../third-party/">Third-party notices</a>.</p>
 <p>On an <strong>arm64</strong> host (Apple Silicon), <code>make docker-build</code> may show BuildKit:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>WARN: InvalidBaseImagePlatform: Base image mediacms/mediacms:7.2.0@sha256:…
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>WARN: InvalidBaseImagePlatform: Base image ghcr.io/mrjoshuap-hq/ffmpeg-static:…
 </code></pre></div>
 <table>
 <thead>
@@ -3699,7 +3724,7 @@
 <tbody>
 <tr>
 <td>The warning</td>
-<td>Your build platform is arm64; the FFmpeg donor (and Bento4 zip) are amd64</td>
+<td>Your build platform is arm64; the FFmpeg self-build (and Bento4 zip) are amd64</td>
 </tr>
 <tr>
 <td>Build still finishes</td>

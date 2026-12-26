@@ -16,7 +16,7 @@
         <link rel="prev" href="../frontend/">
       
       
-        <link rel="next" href="../../getting-started/">
+        <link rel="next" href="../third-party/">
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
@@ -506,6 +506,8 @@
       
         
       
+        
+      
     
     
     
@@ -929,6 +931,29 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../third-party/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Third-party notices
+    
+  </span>
+  
+
+      </a>
     </li>
   
 
@@ -4024,7 +4049,7 @@
 </ol>
 <p>See <a href="../../guides/admin/processing/">Processing</a>.</p>
 <h2 id="apple-silicon-docker-build">Apple Silicon Docker build<a class="headerlink" href="#apple-silicon-docker-build" title="Permanent link">&para;</a></h2>
-<p>If <code>make docker-build</code> prints <code>InvalidBaseImagePlatform</code> for <code>mediacms/mediacms:7.2.0</code>, the build is still often usable. The Dockerfile copies <strong>amd64</strong> FFmpeg from that pinned donor image and still installs the <strong>x86_64</strong> Bento4 zip. Encode and HLS can be slow or fail under emulation.</p>
+<p>If <code>make docker-build</code> prints <code>InvalidBaseImagePlatform</code> for the pinned FFmpeg self-build, the build is still often usable. The Dockerfile copies <strong>amd64</strong> FFmpeg from that image and still installs the <strong>x86_64</strong> Bento4 zip. Encode and HLS can be slow or fail under emulation.</p>
 <p>Full detail: <a href="../fixes/#amd64-media-tools-in-the-image">amd64 media tools in the image</a>. Prefer amd64 workers for reliable encoding tests, or point the FFmpeg / <code>mp4hls</code> settings at native binaries.</p>
 <h2 id="shell-access">Shell access<a class="headerlink" href="#shell-access" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>make<span class="w"> </span>admin-shell

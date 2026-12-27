@@ -3701,7 +3701,7 @@
 <td>Keep the mount at the same location. A move or unmount breaks playback of the original. Use <strong>Copy into MediaCMS storage</strong> if the library may move</td>
 </tr>
 <tr>
-<td>Docker build on <strong>arm64</strong> (Apple Silicon): amd64 FFmpeg / Bento4</td>
+<td>Docker build on <strong>arm64</strong> (Apple Silicon): amd64 FFmpeg</td>
 <td>Medium</td>
 <td>Medium</td>
 <td>Medium</td>
@@ -3710,7 +3710,7 @@
 </tbody>
 </table>
 <h2 id="amd64-media-tools-in-the-image">amd64 media tools in the image<a class="headerlink" href="#amd64-media-tools-in-the-image" title="Permanent link">&para;</a></h2>
-<p>The Dockerfile does not download a fresh FFmpeg each build. It <strong>copies</strong> <code>ffmpeg</code>, <code>ffprobe</code>, and <code>qt-faststart</code> from the pinned linux/amd64 self-build in <code>deploy/docker/ffmpeg.pin</code>. Those sources are frozen <strong>linux/amd64</strong> binaries. Bento4 is still the upstream <strong>x86_64</strong> SDK zip. See <a href="../third-party/">Third-party notices</a>.</p>
+<p>The Dockerfile does not download a fresh FFmpeg each build. It <strong>copies</strong> <code>ffmpeg</code>, <code>ffprobe</code>, and <code>qt-faststart</code> from the pinned linux/amd64 self-build in <code>deploy/docker/ffmpeg.pin</code>. Those sources are frozen <strong>linux/amd64</strong> binaries. Bento4 is built from the pinned upstream commit in <code>deploy/docker/bento4.pin</code>. See <a href="../third-party/">Third-party notices</a>.</p>
 <p>On an <strong>arm64</strong> host (Apple Silicon), <code>make docker-build</code> may show BuildKit:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>WARN: InvalidBaseImagePlatform: Base image ghcr.io/mrjoshuap-hq/ffmpeg-static:…
 </code></pre></div>
@@ -3724,15 +3724,15 @@
 <tbody>
 <tr>
 <td>The warning</td>
-<td>Your build platform is arm64; the FFmpeg self-build (and Bento4 zip) are amd64</td>
+<td>Your build platform is arm64; the FFmpeg self-build is amd64</td>
 </tr>
 <tr>
 <td>Build still finishes</td>
 <td>Docker often emulates amd64 steps; the image can still tag successfully</td>
 </tr>
 <tr>
-<td>Slow or flaky encode / HLS</td>
-<td>amd64 binaries under QEMU/Rosetta, or a Bento4 binary that cannot run natively</td>
+<td>Slow or flaky encode</td>
+<td>amd64 FFmpeg binaries under QEMU/Rosetta</td>
 </tr>
 </tbody>
 </table>

@@ -3678,7 +3678,7 @@
 <p>Build them with <code>make docker-build</code> (and <code>make docker-build-full</code> for Whisper).</p>
 <div class="admonition note">
 <p class="admonition-title">arm64 / Apple Silicon builds</p>
-<p>A local Dockerfile build may warn about the pinned FFmpeg self-build (<code>InvalidBaseImagePlatform</code>). FFmpeg is copied from that pinned <strong>amd64</strong> image; Bento4 is still an <strong>x86_64</strong> zip. See <a href="../../releases/fixes/#amd64-media-tools-in-the-image">Fixes and known issues</a>.</p>
+<p>A local Dockerfile build may warn about the pinned FFmpeg self-build (<code>InvalidBaseImagePlatform</code>). FFmpeg is copied from that pinned <strong>amd64</strong> image; Bento4 is built from the pinned upstream commit. See <a href="../../releases/fixes/#amd64-media-tools-in-the-image">Fixes and known issues</a>.</p>
 </div>
 <h2 id="fork-beta-and-stable-images-ghcr">Fork beta and stable images (GHCR)<a class="headerlink" href="#fork-beta-and-stable-images-ghcr" title="Permanent link">&para;</a></h2>
 <p>This fork publishes images to GitHub Container Registry. Override the Compose variables instead of editing every <code>image:</code> line:</p>

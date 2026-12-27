@@ -3817,7 +3817,7 @@
 <p>Build the images:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>make<span class="w"> </span>docker-build
 </code></pre></div>
-<p>On <strong>Apple Silicon</strong>, BuildKit may warn <code>InvalidBaseImagePlatform</code> because the Dockerfile copies amd64 FFmpeg from a pinned upstream image and ships an x86_64 Bento4 zip. That is expected. Encode/HLS under emulation can be slow or flaky. See <a href="../../../releases/fixes/#amd64-media-tools-in-the-image">Fixes and known issues</a>.</p>
+<p>On <strong>Apple Silicon</strong>, BuildKit may warn <code>InvalidBaseImagePlatform</code> because the Dockerfile copies amd64 FFmpeg from a pinned upstream image. Bento4 is built from the pinned upstream commit. That warning is expected. Encode under emulation can be slow or flaky. See <a href="../../../releases/fixes/#amd64-media-tools-in-the-image">Fixes and known issues</a>.</p>
 </li>
 <li>
 <p>Start the services:</p>

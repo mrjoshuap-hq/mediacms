@@ -801,6 +801,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bento4" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bento4
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#related-pages" class="md-nav__link">
     <span class="md-ellipsis">
       Related pages
@@ -3465,6 +3474,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bento4" class="md-nav__link">
+    <span class="md-ellipsis">
+      Bento4
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#related-pages" class="md-nav__link">
     <span class="md-ellipsis">
       Related pages
@@ -3493,7 +3511,7 @@
 
 
 <h1 id="third-party-notices">Third-party notices<a class="headerlink" href="#third-party-notices" title="Permanent link">&para;</a></h1>
-<p>MediaCMS redistributes a pinned GPLv3 FFmpeg self-build in the linux/amd64 container image. This page records the license, the bundled libraries, and how to obtain corresponding source.</p>
+<p>MediaCMS redistributes a pinned GPLv3 FFmpeg self-build and a Bento4 build from a pinned upstream commit in the linux/amd64 container image. This page records the licenses, the bundled libraries, and how to obtain corresponding source.</p>
 <h2 id="ffmpeg-814-build5">FFmpeg 8.1.4 (<code>build5</code>)<a class="headerlink" href="#ffmpeg-814-build5" title="Permanent link">&para;</a></h2>
 <p>The image copies <code>ffmpeg</code>, <code>ffprobe</code>, and <code>qt-faststart</code> from this digest-pinned binary image:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64@sha256:fd6cb90bbdf42c507a0409d11ad6e90c1b2cddd17f7d7683c0c106976f44131e
@@ -3603,6 +3621,13 @@
 </code></pre></div>
 <p>The immutable GitHub Release also publishes the matching source bundle:</p>
 <p><a href="https://github.com/mrjoshuap-hq/ffmpeg-static/releases/tag/ffmpeg-8.1.4-build5">ffmpeg-8.1.4-build5</a></p>
+<h2 id="bento4">Bento4<a class="headerlink" href="#bento4" title="Permanent link">&para;</a></h2>
+<p>The image builds Bento4 from this pinned upstream commit and installs the tools under <code>/home/mediacms.io/bento4/{bin,utils}</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2
+</code></pre></div>
+<p>Pin values live in <code>deploy/docker/bento4.pin</code>. Bento4 is free software. You can redistribute it and/or modify it under the GNU General Public License, version 2 or (at your option) any later version (<code>GPL-2.0-or-later</code>).</p>
+<p>Anyone who receives a MediaCMS image that contains these Bento4 binaries may obtain the corresponding source from:</p>
+<p><a href="https://github.com/axiomatic-systems/Bento4/tree/ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2">Bento4 at ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2</a></p>
 <h2 id="related-pages">Related pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

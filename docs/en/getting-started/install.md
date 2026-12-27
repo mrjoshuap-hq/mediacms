@@ -65,7 +65,7 @@ Compose defaults to images built on this machine:
 Build them with `make docker-build` (and `make docker-build-full` for Whisper).
 
 !!! note "arm64 / Apple Silicon builds"
-    A local Dockerfile build may warn about the pinned FFmpeg self-build (`InvalidBaseImagePlatform`). FFmpeg is copied from that pinned **amd64** image; Bento4 is still an **x86_64** zip. See [Fixes and known issues](../releases/fixes.md#amd64-media-tools-in-the-image).
+    A local Dockerfile build may warn about the pinned FFmpeg self-build (`InvalidBaseImagePlatform`). FFmpeg is copied from that pinned **amd64** image; Bento4 is built from the pinned upstream commit. See [Fixes and known issues](../releases/fixes.md#amd64-media-tools-in-the-image).
 
 ## Fork beta and stable images (GHCR)
 

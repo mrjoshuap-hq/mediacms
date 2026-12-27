@@ -57,7 +57,7 @@ Use port 8088 when you edit the frontend. Use port 80 to check what users see.
     make docker-build
     ```
 
-    On **Apple Silicon**, BuildKit may warn `InvalidBaseImagePlatform` because the Dockerfile copies amd64 FFmpeg from a pinned upstream image and ships an x86_64 Bento4 zip. That is expected. Encode/HLS under emulation can be slow or flaky. See [Fixes and known issues](../../releases/fixes.md#amd64-media-tools-in-the-image).
+    On **Apple Silicon**, BuildKit may warn `InvalidBaseImagePlatform` because the Dockerfile copies amd64 FFmpeg from a pinned upstream image. Bento4 is built from the pinned upstream commit. That warning is expected. Encode under emulation can be slow or flaky. See [Fixes and known issues](../../releases/fixes.md#amd64-media-tools-in-the-image).
 
 4. Start the services:
 

@@ -3,13 +3,14 @@
 Archive of plans for this MediaCMS fork: Cursor plans and Architect design notes.
 Live plans remain in `~/.cursor/plans/`; this folder is the project snapshot.
 
-**Latest snapshot:** 2026-12-26T22:53:20+00:00
-**Count:** 54 plans
+**Latest snapshot:** 2026-12-26T23:38:59+00:00
+**Count:** 55 plans
 
 See `manifest.json` for machine-readable metadata. Archival workflow: `skills/plan-history/SKILL.md`.
 
 | Date | Plan | Overview | Todos |
 | ---- | ---- | -------- | ----- |
+| 2026-12-26 | [Bento4 PR-B pinned master commit](2026-12-26-bento4-pr-b-pinned-master-commit.md) | Replace the unverified Bento4 SDK 1-6-0-637 zip from bok.net with a source build of the pinned upstream master commit... | completed: 4 |
 | 2026-12-26 | [FFmpeg PR-A self-build 8.1.4](2026-12-26-ffmpeg-pr-a-selfbuild-8.1.4.md) | Replace donor FFmpeg 7.0.2 binaries in the MediaCMS Dockerfile with the pinned linux/amd64 8.1.4-build5 GPLv3 self-bu... | completed: 4 |
 | 2026-11-14 | [Release v10.0.0 promotion](release_v10.0.0_promotion.plan.md) | Promote mediacms-next to main for the first fork stable release v10.0.0.YYYYMMDD: draft cited release notes, open the... | completed: 5, pending: 4 |
 | 2026-11-11 | [Admin change-form i18n](admin_change-form_i18n_dae5535b.plan.md) | Jazzmin change-form tabs already use frontend_translations for core fieldset titles, but field labels, help texts, fi... | completed: 5 |

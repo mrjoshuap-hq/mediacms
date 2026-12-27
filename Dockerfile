@@ -2,21 +2,37 @@ FROM ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64@sha256:f
 
 FROM python:3.13.16-slim-trixie AS build-image
 
-# Install system dependencies needed for downloading and extracting
+# Build tools for the pinned Bento4 source checkout
 RUN apt-get update -y && \
-    apt-get install -y --no-install-recommends wget unzip && \
-    rm -rf /var/lib/apt/lists/* && \
-    apt-get purge --auto-remove && \
-    apt-get clean
+    apt-get install -y --no-install-recommends git cmake g++ make ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
 
-# Install Bento4 in the specified location
-RUN mkdir -p /home/mediacms.io/bento4 && \
-    wget -q --tries=5 --waitretry=10 --timeout=30 https://www.bok.net/Bento4/binaries/Bento4-SDK-1-6-0-637.x86_64-unknown-linux.zip && \
-    unzip Bento4-SDK-1-6-0-637.x86_64-unknown-linux.zip -d /home/mediacms.io/bento4 && \
-    mv /home/mediacms.io/bento4/Bento4-SDK-1-6-0-637.x86_64-unknown-linux/* /home/mediacms.io/bento4/ && \
-    rm -rf /home/mediacms.io/bento4/Bento4-SDK-1-6-0-637.x86_64-unknown-linux && \
-    rm -rf /home/mediacms.io/bento4/docs && \
-    rm Bento4-SDK-1-6-0-637.x86_64-unknown-linux.zip
+COPY deploy/docker/bento4.pin /tmp/bento4.pin
+
+# Build Bento4 from the pinned commit and install the SDK 637 layout
+RUN set -a && . /tmp/bento4.pin && set +a && \
+    mkdir -p /tmp/bento4-src /home/mediacms.io/bento4/bin /home/mediacms.io/bento4/utils && \
+    cd /tmp/bento4-src && \
+    git init && \
+    git remote add origin "${BENTO4_REPO}" && \
+    git fetch --depth 1 origin "${BENTO4_COMMIT}" && \
+    git checkout --detach FETCH_HEAD && \
+    [ "$(git rev-parse HEAD)" = "${BENTO4_COMMIT}" ] && \
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && \
+    cmake --build build -j"$(nproc)" && \
+    find build -maxdepth 1 -type f -executable -exec cp -a {} /home/mediacms.io/bento4/bin/ \; && \
+    cp -a Source/Python/utils/. /home/mediacms.io/bento4/utils/ && \
+    for wrapper in Source/Python/wrappers/*; do \
+        case "$wrapper" in *.bat) continue ;; esac; \
+        cp -a "$wrapper" /home/mediacms.io/bento4/bin/; \
+    done && \
+    chmod +x /home/mediacms.io/bento4/bin/mp4hls /home/mediacms.io/bento4/bin/mp4dash /home/mediacms.io/bento4/bin/mp4dashclone /home/mediacms.io/bento4/utils/mp4-hls.py && \
+    test -x /home/mediacms.io/bento4/bin/mp4hls && \
+    test -x /home/mediacms.io/bento4/bin/mp42hls && \
+    test -x /home/mediacms.io/bento4/bin/mp4info && \
+    test -x /home/mediacms.io/bento4/bin/mp4dump && \
+    test -x /home/mediacms.io/bento4/utils/mp4-hls.py && \
+    rm -rf /tmp/bento4-src /tmp/bento4.pin
 
 ############ BASE RUNTIME IMAGE ############
 FROM python:3.13.16-slim-trixie AS base
@@ -114,8 +130,9 @@ ENV ENABLE_UWSGI='yes' \
 
 EXPOSE 9000 80
 
-RUN chmod +x ./deploy/docker/entrypoint.sh ./scripts/assert_ffmpeg_parity.sh && \
-    ./scripts/assert_ffmpeg_parity.sh
+RUN chmod +x ./deploy/docker/entrypoint.sh ./scripts/assert_ffmpeg_parity.sh ./scripts/assert_bento4_parity.sh && \
+    ./scripts/assert_ffmpeg_parity.sh && \
+    ./scripts/assert_bento4_parity.sh
 
 ENTRYPOINT ["./deploy/docker/entrypoint.sh"]
 CMD ["./deploy/docker/start.sh"]

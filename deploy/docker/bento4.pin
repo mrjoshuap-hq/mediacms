@@ -1,0 +1,7 @@
+# Pinned Bento4 source build for the MediaCMS container image.
+# Upstream master commit dated 2026-12-22:
+# Merge pull request #1140 from viftode4/fix-null-trex-fragment-handler
+# License: GPL-2.0-or-later
+BENTO4_REPO=https://github.com/axiomatic-systems/Bento4.git
+BENTO4_COMMIT=ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2
+BENTO4_COMMIT_DATE=2026-12-22

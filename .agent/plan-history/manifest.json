@@ -1,5 +1,16 @@
 [
   {
+    "file": "2026-12-26-bento4-pr-b-pinned-master-commit.md",
+    "date": "2026-12-26",
+    "updated": "2026-12-26T23:38:59+00:00",
+    "content_sha256": "0569e6498c311ab18e5f8374fa7ab7cc828c80007b203e06ddec2d05fba7ca75",
+    "name": "Bento4 PR-B pinned master commit",
+    "overview": "Replace the unverified Bento4 SDK 1-6-0-637 zip from bok.net with a source build of the pinned upstream master commit ebe3afb7, keeping the existing /home/mediacms.io/bento4 install layout.",
+    "todos": {
+      "completed": 4
+    }
+  },
+  {
     "file": "2026-12-26-ffmpeg-pr-a-selfbuild-8.1.4.md",
     "date": "2026-12-26",
     "updated": "2026-12-26T22:53:20+00:00",

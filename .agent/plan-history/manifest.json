@@ -1,5 +1,16 @@
 [
   {
+    "file": "2026-12-30-mediacms-b5-bento4-static-digest.md",
+    "date": "2026-12-30",
+    "updated": "2026-12-30T19:54:03+00:00",
+    "content_sha256": "bae11c57300294ba2d9d125802bf6f69305689aa0089e4092cb2f9172cd8fdd6",
+    "name": "MediaCMS B5 Bento4 static digest pull",
+    "overview": "Pull prebuilt Bento4 from the published bento4-static release by digest instead of building Bento4 inside the MediaCMS image, keeping the existing install layout and upstream commit.",
+    "todos": {
+      "completed": 3
+    }
+  },
+  {
     "file": "2026-12-26-bento4-pr-b-pinned-master-commit.md",
     "date": "2026-12-26",
     "updated": "2026-12-26T23:38:59+00:00",

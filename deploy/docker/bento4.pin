@@ -1,7 +1,17 @@
-# Pinned Bento4 source build for the MediaCMS container image.
+# Pinned Bento4 prebuilt image for the MediaCMS container image.
 # Upstream master commit dated 2026-12-22:
 # Merge pull request #1140 from viftode4/fix-null-trex-fragment-handler
 # License: GPL-2.0-or-later
 BENTO4_REPO=https://github.com/axiomatic-systems/Bento4.git
 BENTO4_COMMIT=ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2
 BENTO4_COMMIT_DATE=2026-12-22
+BENTO4_VERSION=1.6.0.0
+BENTO4_BUILD=build1
+BENTO4_IMAGE_AMD64=ghcr.io/mrjoshuap-hq/bento4-static:bento4-1.6.0.0-gebe3afb7-build1-linux-amd64@sha256:5390cc81e2e84717fbf1b64b3d1f0979c34880984926a71013a9291e81937afe
+BENTO4_SOURCE_IMAGE_AMD64=ghcr.io/mrjoshuap-hq/bento4-static:bento4-1.6.0.0-gebe3afb7-build1-linux-amd64-source@sha256:2debd8539b33fd0feb85d73332ea5fc0078db407f65c0c830cd8b61b5812f5cb
+BENTO4_RELEASE_URL=https://github.com/mrjoshuap-hq/bento4-static/releases/tag/bento4-1.6.0.0-gebe3afb7-build1
+BENTO4_SHA256SUMS_SHA256_AMD64=3f22b98014f78dcff6327c601eb83ba9e09dc2cdaf128cfd697869370287abea
+
+# Informational only; this Dockerfile builds linux/amd64.
+# arm64 binary: ghcr.io/mrjoshuap-hq/bento4-static:bento4-1.6.0.0-gebe3afb7-build1-linux-arm64@sha256:8806ca57aa94968c8712b9a4143bd7ed04c8d537ed8bf4e38f5ac49a41bff7bb
+# arm64 source: ghcr.io/mrjoshuap-hq/bento4-static:bento4-1.6.0.0-gebe3afb7-build1-linux-arm64-source@sha256:dc3f63b46b74b9ab9950da4600f7cb5df3c9c451bfe56c77510fedee289430dd

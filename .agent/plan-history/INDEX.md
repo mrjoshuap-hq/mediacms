@@ -3,13 +3,14 @@
 Archive of plans for this MediaCMS fork: Cursor plans and Architect design notes.
 Live plans remain in `~/.cursor/plans/`; this folder is the project snapshot.
 
-**Latest snapshot:** 2026-12-26T23:38:59+00:00
-**Count:** 55 plans
+**Latest snapshot:** 2026-12-30T19:54:03+00:00
+**Count:** 56 plans
 
 See `manifest.json` for machine-readable metadata. Archival workflow: `skills/plan-history/SKILL.md`.
 
 | Date | Plan | Overview | Todos |
 | ---- | ---- | -------- | ----- |
+| 2026-12-30 | [MediaCMS B5 Bento4 static digest pull](2026-12-30-mediacms-b5-bento4-static-digest.md) | Pull prebuilt Bento4 from the published bento4-static release by digest instead of building Bento4 inside the MediaCM... | completed: 3 |
 | 2026-12-26 | [Bento4 PR-B pinned master commit](2026-12-26-bento4-pr-b-pinned-master-commit.md) | Replace the unverified Bento4 SDK 1-6-0-637 zip from bok.net with a source build of the pinned upstream master commit... | completed: 4 |
 | 2026-12-26 | [FFmpeg PR-A self-build 8.1.4](2026-12-26-ffmpeg-pr-a-selfbuild-8.1.4.md) | Replace donor FFmpeg 7.0.2 binaries in the MediaCMS Dockerfile with the pinned linux/amd64 8.1.4-build5 GPLv3 self-bu... | completed: 4 |
 | 2026-11-14 | [Release v10.0.0 promotion](release_v10.0.0_promotion.plan.md) | Promote mediacms-next to main for the first fork stable release v10.0.0.YYYYMMDD: draft cited release notes, open the... | completed: 5, pending: 4 |

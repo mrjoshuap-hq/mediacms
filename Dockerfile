@@ -1,38 +1,6 @@
 FROM ghcr.io/mrjoshuap-hq/ffmpeg-static:ffmpeg-8.1.4-build5-linux-amd64@sha256:fd6cb90bbdf42c507a0409d11ad6e90c1b2cddd17f7d7683c0c106976f44131e AS ffmpeg-bin
 
-FROM python:3.13.16-slim-trixie AS build-image
-
-# Build tools for the pinned Bento4 source checkout
-RUN apt-get update -y && \
-    apt-get install -y --no-install-recommends git cmake g++ make ca-certificates && \
-    rm -rf /var/lib/apt/lists/*
-
-COPY deploy/docker/bento4.pin /tmp/bento4.pin
-
-# Build Bento4 from the pinned commit and install the SDK 637 layout
-RUN set -a && . /tmp/bento4.pin && set +a && \
-    mkdir -p /tmp/bento4-src /home/mediacms.io/bento4/bin /home/mediacms.io/bento4/utils && \
-    cd /tmp/bento4-src && \
-    git init && \
-    git remote add origin "${BENTO4_REPO}" && \
-    git fetch --depth 1 origin "${BENTO4_COMMIT}" && \
-    git checkout --detach FETCH_HEAD && \
-    [ "$(git rev-parse HEAD)" = "${BENTO4_COMMIT}" ] && \
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && \
-    cmake --build build -j"$(nproc)" && \
-    find build -maxdepth 1 -type f -executable -exec cp -a {} /home/mediacms.io/bento4/bin/ \; && \
-    cp -a Source/Python/utils/. /home/mediacms.io/bento4/utils/ && \
-    for wrapper in Source/Python/wrappers/*; do \
-        case "$wrapper" in *.bat) continue ;; esac; \
-        cp -a "$wrapper" /home/mediacms.io/bento4/bin/; \
-    done && \
-    chmod +x /home/mediacms.io/bento4/bin/mp4hls /home/mediacms.io/bento4/bin/mp4dash /home/mediacms.io/bento4/bin/mp4dashclone /home/mediacms.io/bento4/utils/mp4-hls.py && \
-    test -x /home/mediacms.io/bento4/bin/mp4hls && \
-    test -x /home/mediacms.io/bento4/bin/mp42hls && \
-    test -x /home/mediacms.io/bento4/bin/mp4info && \
-    test -x /home/mediacms.io/bento4/bin/mp4dump && \
-    test -x /home/mediacms.io/bento4/utils/mp4-hls.py && \
-    rm -rf /tmp/bento4-src /tmp/bento4.pin
+FROM ghcr.io/mrjoshuap-hq/bento4-static:bento4-1.6.0.0-gebe3afb7-build1-linux-amd64@sha256:5390cc81e2e84717fbf1b64b3d1f0979c34880984926a71013a9291e81937afe AS bento4-bin
 
 ############ BASE RUNTIME IMAGE ############
 FROM python:3.13.16-slim-trixie AS base
@@ -96,7 +64,7 @@ RUN if [ "$DEVELOPMENT_MODE" = "True" ]; then \
     fi
 
 # Copy the pinned FFmpeg 8.1.4 self-build, including qt-faststart, and copy
-# Bento4 from the build image.
+# Bento4 from the pinned bento4-static image.
 COPY --from=ffmpeg-bin /ffmpeg /usr/local/bin/ffmpeg
 COPY --from=ffmpeg-bin /ffprobe /usr/local/bin/ffprobe
 COPY --from=ffmpeg-bin /qt-faststart /usr/local/bin/qt-faststart
@@ -111,7 +79,27 @@ RUN chmod 755 /usr/local/bin/ffmpeg /usr/local/bin/ffprobe /usr/local/bin/qt-fas
     grep -F "${FFPROBE_SHA256}  ffprobe" /tmp/ffmpeg-SHA256SUMS && \
     grep -F "${QT_FASTSTART_SHA256}  qt-faststart" /tmp/ffmpeg-SHA256SUMS && \
     rm -f /tmp/ffmpeg.pin /tmp/ffmpeg-SHA256SUMS
-COPY --from=build-image /home/mediacms.io/bento4 /home/mediacms.io/bento4
+COPY --from=bento4-bin /bin/ /home/mediacms.io/bento4/bin/
+COPY --from=bento4-bin /utils/ /home/mediacms.io/bento4/utils/
+COPY --from=bento4-bin /licenses/ /usr/share/doc/bento4-static/licenses/
+COPY --from=bento4-bin /LICENSE /usr/share/doc/bento4-static/LICENSE
+COPY --from=bento4-bin /NOTICE /usr/share/doc/bento4-static/NOTICE
+COPY --from=bento4-bin /BUILDINFO.json /tmp/bento4-check/BUILDINFO.json
+COPY --from=bento4-bin /SHA256SUMS /tmp/bento4-check/SHA256SUMS
+COPY deploy/docker/bento4.pin /tmp/bento4.pin
+RUN set -a && . /tmp/bento4.pin && set +a && \
+    [ "$(uname -m)" = "x86_64" ] && \
+    echo "${BENTO4_SHA256SUMS_SHA256_AMD64}  /tmp/bento4-check/SHA256SUMS" | sha256sum -c - && \
+    cd /tmp/bento4-check && \
+    ln -s /home/mediacms.io/bento4/bin bin && \
+    ln -s /home/mediacms.io/bento4/utils utils && \
+    ln -s /usr/share/doc/bento4-static/licenses licenses && \
+    ln -s /usr/share/doc/bento4-static/LICENSE LICENSE && \
+    ln -s /usr/share/doc/bento4-static/NOTICE NOTICE && \
+    sha256sum -c SHA256SUMS && \
+    grep -F "\"bento4_commit\": \"${BENTO4_COMMIT}\"" BUILDINFO.json && \
+    grep -F '"platform": "linux/amd64"' BUILDINFO.json && \
+    cd / && rm -rf /tmp/bento4-check /tmp/bento4.pin
 
 # Copy application files
 COPY . /home/mediacms.io/mediacms

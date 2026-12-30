@@ -53,21 +53,50 @@ GitHub Release:
 Pin values, including the SHA-256 checksums of /ffmpeg, /ffprobe, and
 /qt-faststart, are recorded in deploy/docker/ffmpeg.pin.
 
-Bento4
-------
+Bento4 1.6.0.0 (build1)
+-----------------------
 
-MediaCMS linux/amd64 images build Bento4 from the pinned upstream
-master commit and install the command-line tools and Python utilities
-under /home/mediacms.io/bento4/{bin,utils}.
+MediaCMS linux/amd64 images copy Bento4 1.6.0.0 (build1) from
+ghcr.io/mrjoshuap-hq/bento4-static:bento4-1.6.0.0-gebe3afb7-build1-linux-amd64@sha256:5390cc81e2e84717fbf1b64b3d1f0979c34880984926a71013a9291e81937afe
+and install the command-line tools and Python utilities under
+/home/mediacms.io/bento4/{bin,utils}. The binaries are built from
+upstream commit ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2.
 
-- Repository: https://github.com/axiomatic-systems/Bento4.git
-- Commit: ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2
-- Corresponding source:
+- Binary image:
+  ghcr.io/mrjoshuap-hq/bento4-static:bento4-1.6.0.0-gebe3afb7-build1-linux-amd64@sha256:5390cc81e2e84717fbf1b64b3d1f0979c34880984926a71013a9291e81937afe
+- Corresponding-source image:
+  ghcr.io/mrjoshuap-hq/bento4-static:bento4-1.6.0.0-gebe3afb7-build1-linux-amd64-source@sha256:2debd8539b33fd0feb85d73332ea5fc0078db407f65c0c830cd8b61b5812f5cb
+- GitHub Release:
+  https://github.com/mrjoshuap-hq/bento4-static/releases/tag/bento4-1.6.0.0-gebe3afb7-build1
+- Upstream commit:
   https://github.com/axiomatic-systems/Bento4/tree/ebe3afb759a9036a2d5fc1c2458d19a74d0e6eb2
 
-Bento4 is free software. You can redistribute it and/or modify it
-under the terms of the GNU General Public License as published by the
-Free Software Foundation, either version 2 of the License, or (at your
-option) any later version (SPDX: GPL-2.0-or-later).
+Bento4 is distributed under its GPL option, not the commercial
+license. Bento4 is free software. You can redistribute it and/or
+modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation, either version 2 of the
+License, or (at your option) any later version
+(SPDX: GPL-2.0-or-later).
+
+The binaries link the GCC runtime statically. Host glibc remains
+dynamically linked. /usr/share/doc/bento4-static/ holds LICENSE, the
+upstream license text, the GCC Runtime Library Exception, and the
+Brian Gladman AES notice.
+
+Corresponding source
+--------------------
+
+Anyone who receives a MediaCMS image that contains these Bento4
+binaries may obtain the complete corresponding source from the paired
+GHCR image:
+
+  ghcr.io/mrjoshuap-hq/bento4-static:bento4-1.6.0.0-gebe3afb7-build1-linux-amd64-source@sha256:2debd8539b33fd0feb85d73332ea5fc0078db407f65c0c830cd8b61b5812f5cb
+
+The same corresponding-source bundle is published with the immutable
+GitHub Release as the -source tarball:
+
+  https://github.com/mrjoshuap-hq/bento4-static/releases/tag/bento4-1.6.0.0-gebe3afb7-build1
+
+The upstream commit above is an additional reference.
 
 Pin values are recorded in deploy/docker/bento4.pin.
